@@ -1,0 +1,23 @@
+# Gunakan file ini untuk override konfigurasi di development
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.override.yml up
+
+version: '3.8'
+
+services:
+  backend:
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: development
+      FLASK_DEBUG: 1
+    command: python -m flask run --host=0.0.0.0
+
+  frontend:
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+
+  mongodb:
+    ports:
+      - "27017:27017"

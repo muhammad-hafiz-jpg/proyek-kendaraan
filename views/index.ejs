@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Kendaraan</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Sistem Informasi Kendaraan</h1>
+            <p>Kelola data kendaraan Anda dengan mudah</p>
+        </header>
+
+        <% if (message) { %>
+            <div class="alert alert-success">
+                <%= message %>
+            </div>
+        <% } %>
+
+        <% if (error) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined') { %>
+            <div class="alert alert-success">
+                Operasi berhasil dilakukan!
+            </div>
+        <% } %>
+
+        <% if (typeof deleted !== 'undefined') { %>
+            <div class="alert alert-success">
+                Kendaraan berhasil dihapus!
+            </div>
+        <% } %>
+
+        <div class="btn-group">
+            <a href="/tambah" class="btn btn-primary">➕ Tambah Kendaraan</a>
+            <input type="text" id="searchInput" placeholder="Cari kendaraan..." class="search-box">
+        </div>
+
+        <% if (vehicles.length === 0) { %>
+            <div class="no-data">
+                <p>Belum ada data kendaraan. <a href="/tambah">Tambahkan sekarang</a></p>
+            </div>
+        <% } else { %>
+            <div class="vehicles-grid">
+                <% vehicles.forEach(vehicle => { %>
+                    <div class="vehicle-card">
+                        <div class="vehicle-header">
+                            <h3><%= vehicle.merk %> <%= vehicle.model %></h3>
+                            <span class="badge"><%= vehicle.jenis %></span>
+                        </div>
+                        <div class="vehicle-body">
+                            <table>
+                                <tr>
+                                    <td><strong>Plat Nomor</strong></td>
+                                    <td><%= vehicle.plat_nomor %></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tahun</strong></td>
+                                    <td><%= vehicle.tahun %></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Warna</strong></td>
+                                    <td><%= vehicle.warna %></td>
+                                </tr>
+                                <% if (vehicle.harga) { %>
+                                    <tr>
+                                        <td><strong>Harga</strong></td>
+                                        <td>Rp <%= vehicle.harga.toLocaleString('id-ID') %></td>
+                                    </tr>
+                                <% } %>
+                            </table>
+                        </div>
+                        <div class="vehicle-footer">
+                            <a href="/edit/<%= vehicle._id %>" class="btn btn-sm btn-edit">✏️ Edit</a>
+                            <form method="POST" action="/delete/<%= vehicle._id %>" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Yakin ingin menghapus?')">🗑️ Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/search.js"></script>
+</body>
+</html>

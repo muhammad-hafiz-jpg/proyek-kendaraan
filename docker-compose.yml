@@ -1,0 +1,75 @@
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:latest
+    container_name: kendaraan_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: kendaraan_db
+    networks:
+      - kendaraan_network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Backend (Python Flask)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: kendaraan_backend
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_APP: app.py
+      FLASK_ENV: development
+      MONGODB_URI: mongodb://admin:password123@mongodb:27017/
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - .:/app
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - kendaraan_network
+    restart: unless-stopped
+    command: python app.py
+
+  # Frontend (Node.js Express)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: kendaraan_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      API_URL: http://backend:5000
+      NODE_ENV: development
+    volumes:
+      - ./public:/app/public
+      - ./views:/app/views
+      - ./server.js:/app/server.js
+    depends_on:
+      - backend
+    networks:
+      - kendaraan_network
+    restart: unless-stopped
+
+networks:
+  kendaraan_network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  mongodb_config:
